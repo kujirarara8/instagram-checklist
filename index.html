@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram発信チェックリスト</title>
+<style>
+:root {
+  color-scheme: light;
+  --primary: #670303;
+  --primary-dark: #4a0202;
+  --primary-light: #8a2424;
+  --primary-soft: #f4e8e8;
+  --primary-softer: #faf3f3;
+  --bg: #faf6f2;
+  --bg-card: #ffffff;
+  --text: #2a1c1c;
+  --text-muted: #8a7a7a;
+  --text-light: #b5a8a8;
+  --border: #ece3dc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Sans", "Yu Gothic UI", serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  padding: 20px;
+  min-height: 100vh;
+}
+.container { max-width: 720px; margin: 0 auto; }
+.header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+  color: #fdfaf5;
+  padding: 32px 26px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 20px rgba(103, 3, 3, 0.15);
+  position: relative;
+}
+.header::before {
+  content: "";
+  position: absolute;
+  top: 12px; left: 12px; right: 12px; bottom: 12px;
+  border: 1px solid rgba(253, 250, 245, 0.25);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.header h1 {
+  font-size: 21px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+}
+.header p {
+  font-size: 12px;
+  opacity: 0.85;
+  letter-spacing: 0.08em;
+}
+.progress-card {
+  background: var(--bg-card);
+  border-radius: 4px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+}
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+.progress-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+.progress-stats {
+  font-size: 12px;
+  color: var(--text-light);
+  letter-spacing: 0.05em;
+}
+.progress-stats strong {
+  color: var(--primary);
+  font-size: 22px;
+  margin-right: 3px;
+  font-weight: 600;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: var(--primary-soft);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary));
+  transition: width 0.5s ease;
+}
+.category {
+  background: var(--bg-card);
+  border-radius: 4px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.category-header {
+  padding: 18px 22px;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s;
+}
+.category-header:hover { background: var(--primary-softer); }
+.category-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.03em;
+}
+.category-icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  font-style: italic;
+}
+.category-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.category-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--primary-softer);
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--border);
+}
+.category-count.complete {
+  background: var(--primary);
+  color: #fdfaf5;
+  border-color: var(--primary);
+}
+.chevron {
+  font-size: 10px;
+  color: var(--text-light);
+  transition: transform 0.2s;
+}
+.category.collapsed .chevron { transform: rotate(-90deg); }
+.category-body {
+  padding: 0 18px 14px;
+  max-height: 2000px;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+  overflow: hidden;
+}
+.category.collapsed .category-body {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid var(--border);
+}
+.item:last-child { border-bottom: none; }
+.item:hover { background: var(--primary-softer); }
+.item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--text-light);
+  border-radius: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+  transition: all 0.2s;
+  background: white;
+}
+.item input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #fdfaf5;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.item-text {
+  font-size: 14px;
+  color: var(--text);
+  flex: 1;
+  transition: all 0.2s;
+  line-height: 1.6;
+}
+.item.checked .item-text {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+.btn {
+  flex: 1;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  letter-spacing: 0.1em;
+}
+.btn-reset {
+  background: white;
+  color: var(--text-muted);
+}
+.btn-reset:hover {
+  background: var(--primary);
+  color: #fdfaf5;
+  border-color: var(--primary);
+}
+.celebration {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: white;
+  padding: 36px 44px;
+  border-radius: 4px;
+  border: 1px solid var(--primary);
+  box-shadow: 0 20px 60px rgba(103, 3, 3, 0.25);
+  text-align: center;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+.celebration.show { transform: translate(-50%, -50%) scale(1); }
+.celebration h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.celebration p {
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+.celebration .emoji {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+.footer {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-light);
+  margin-top: 26px;
+  padding-bottom: 12px;
+  letter-spacing: 0.15em;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Instagram 発信チェックリスト</h1>
+    <p>RMC 特典 — ハンドメイド販売のための発信習慣</p>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-top">
+      <div class="progress-label">YOUR PROGRESS</div>
+      <div class="progress-stats"><strong id="done-count">0</strong>/ <span id="total-count">24</span></div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div id="categories"></div>
+
+  <div class="actions">
+    <button class="btn btn-reset" id="reset-btn">RESET ALL</button>
+  </div>
+
+  <div class="footer">YOUR PROGRESS IS SAVED ON THIS DEVICE</div>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="emoji">✦</div>
+  <h2>ALL COMPLETE</h2>
+  <p>素晴らしい発信習慣ができていますね</p>
+</div>
+
+<script>
+const data = [
+  {
+    icon: "I",
+    title: "基礎設定（プロフィール）",
+    items: [
+      "プロアカウント（クリエイター）に変更している",
+      "プロフィール写真が商品やブランドの雰囲気に合っている",
+      "ユーザーネームが覚えやすく、検索しやすい",
+      "プロフィール文に「何を作っている人か」「誰のためか」が明確",
+      "ショップリンクやBASEなどのURLをプロフィールに設置",
+      "ストーリーハイライトに作品やお客様の声をまとめている"
+    ]
+  },
+  {
+    icon: "II",
+    title: "投稿・リール",
+    items: [
+      "商品単体だけでなく、使い方やサイズ感がわかる写真がある",
+      "制作風景やこだわりが伝わる投稿をしている",
+      "リール動画で動きや質感を見せている",
+      "投稿に統一感（色・トーン・雰囲気）がある",
+      "商品紹介だけでなく「人となり」が伝わる投稿がある",
+      "キャプションで悩み→解決策→商品の魅力が伝わる流れを意識"
+    ]
+  },
+  {
+    icon: "III",
+    title: "発信頻度",
+    items: [
+      "週に最低3回以上は投稿できている",
+      "ストーリーズで日常や制作裏側を毎日更新できている",
+      "リールは週1〜2本を目安に挑戦している",
+      "投稿の曜日や時間を決め、習慣化している"
+    ]
+  },
+  {
+    icon: "IV",
+    title: "コミュニケーション",
+    items: [
+      "コメントをもらったら24時間以内に返信している",
+      "DMの問い合わせ対応は丁寧でスムーズ",
+      "ストーリーズでアンケートや質問を活用し交流している",
+      "お客様の投稿（着画やレビュー）をリポストしている"
+    ]
+  },
+  {
+    icon: "V",
+    title: "改善",
+    items: [
+      "インサイト（分析）を毎週1回は確認している",
+      "どの投稿が保存・シェアされているか分析している",
+      "「この投稿からフォローが増えた！」をメモして次に活かす",
+      "季節やイベントに合わせて作品や発信を変えている"
+    ]
+  }
+];
+
+const STORAGE_KEY = "rmc-ig-checklist-v1";
+const COLLAPSE_KEY = "rmc-ig-checklist-collapse-v1";
+let checked = {};
+let collapsed = {};
+
+try {
+  checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  collapsed = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}");
+} catch (e) {
+  checked = {};
+  collapsed = {};
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch(e) {}
+}
+function saveCollapse() {
+  try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsed)); } catch(e) {}
+}
+
+function render() {
+  const container = document.getElementById("categories");
+  container.innerHTML = "";
+  let total = 0;
+  let done = 0;
+
+  data.forEach((cat, catIdx) => {
+    const catId = `cat-${catIdx}`;
+    const catTotal = cat.items.length;
+    let catDone = 0;
+    cat.items.forEach((_, i) => {
+      const key = `${catIdx}-${i}`;
+      if (checked[key]) catDone++;
+    });
+    total += catTotal;
+    done += catDone;
+
+    const isCollapsed = collapsed[catId];
+    const isComplete = catDone === catTotal;
+
+    const catEl = document.createElement("div");
+    catEl.className = "category" + (isCollapsed ? " collapsed" : "");
+    catEl.innerHTML = `
+      <div class="category-header" data-cat="${catId}">
+        <div class="category-title">
+          <span class="category-icon">${cat.icon}</span>
+          <span>${cat.title}</span>
+        </div>
+        <div class="category-meta">
+          <span class="category-count ${isComplete ? "complete" : ""}">${catDone} / ${catTotal}</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="category-body">
+        ${cat.items.map((item, i) => {
+          const key = `${catIdx}-${i}`;
+          const isChecked = !!checked[key];
+          return `
+            <label class="item ${isChecked ? "checked" : ""}" data-key="${key}">
+              <input type="checkbox" ${isChecked ? "checked" : ""} data-key="${key}">
+              <span class="item-text">${item}</span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `;
+    container.appendChild(catEl);
+  });
+
+  document.getElementById("done-count").textContent = done;
+  document.getElementById("total-count").textContent = total;
+  document.getElementById("progress-fill").style.width = (total > 0 ? (done / total) * 100 : 0) + "%";
+
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", (e) => {
+      const key = e.target.dataset.key;
+      const wasFull = Object.values(checked).filter(Boolean).length === total;
+      checked[key] = e.target.checked;
+      save();
+      render();
+      const nowDone = Object.values(checked).filter(Boolean).length;
+      if (nowDone === total && !wasFull) showCelebration();
+    });
+  });
+  container.querySelectorAll(".category-header").forEach(h => {
+    h.addEventListener("click", (e) => {
+      const catId = h.dataset.cat;
+      collapsed[catId] = !collapsed[catId];
+      saveCollapse();
+      render();
+    });
+  });
+}
+
+function showCelebration() {
+  const el = document.getElementById("celebration");
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  if (confirm("すべてのチェックをリセットしますか？")) {
+    checked = {};
+    save();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
